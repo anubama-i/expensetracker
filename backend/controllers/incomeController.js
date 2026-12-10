@@ -42,14 +42,23 @@ exports.getAllIncome = async( req, res) => {
 };
 
 //Delete Income
-exports.deleteIncome = async( req, res) => {
-    try{
-        await Income.findByIdAndDelete(req.params.id);
-        res.json({ message: "Income deleted successfully"});
+//Delete Income
+exports.deleteIncome = async (req, res) => {
+    try {
+        const income = await Income.findOneAndDelete({
+            _id: req.params.id,
+            userId: req.user.id,
+        });
+
+        if (!income) {
+            return res.status(404).json({ message: "Income not found" });
+        }
+
+        res.json({ message: "Income deleted successfully" });
     } catch (error) {
-        res.status(500).json({message: " Server Error "});
+        res.status(500).json({ message: "Server Error" });
     }
-}
+};
 
 //Download Excel
 exports.downloadIncomeExcel = async( req, res) => {
